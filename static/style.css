@@ -400,3 +400,187 @@ footer p {
         grid-template-columns: 1fr;
     }
 }
+
+/* Registration and Login Pages */
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 450px;
+    padding: 40px;
+    background: #171525;
+    border: 1px solid #39304f;
+    border-radius: 20px;
+    text-align: center;
+}
+
+.auth-card h1 {
+    font-size: 32px;
+    color: white;
+    margin-bottom: 15px;
+}
+
+.auth-card p {
+    font-size: 16px;
+    color: #c5bfd5;
+    margin-bottom: 25px;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 15px;
+    margin-bottom: 18px;
+    border: 1px solid #51466b;
+    border-radius: 10px;
+    background: #211d32;
+    color: white;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+.auth-card input::placeholder {
+    color: #aaa2bb;
+}
+
+.auth-card button {
+    width: 100%;
+    padding: 15px;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.auth-card a {
+    color: #a78bfa;
+    font-size: 16px;
+    text-decoration: none;
+}
+
+.auth-card a:hover {
+    text-decoration: underline;
+}
+
+/* Navbar Authentication Buttons */
+
+.nav-auth {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.login-btn {
+    text-decoration: none;
+    color: #ffffff;
+    padding: 11px 20px;
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 8px;
+    transition: 0.3s ease;
+    font-size: 14px;
+}
+
+.login-btn:hover {
+    background: rgba(255,255,255,0.10);
+    border-color: #a855f7;
+}
+
+.welcome-user {
+    color: #ffffff;
+    font-size: 14px;
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .nav-auth {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* DASHBOARD */
+
+.dashboard-container {
+    max-width: 1200px;
+    margin: 60px auto;
+    padding: 30px;
+}
+
+.dashboard-welcome {
+    margin-bottom: 45px;
+}
+
+.dashboard-welcome h1 {
+    font-size: 36px;
+    color: #ffffff;
+    margin-bottom: 12px;
+}
+
+.dashboard-welcome p {
+    color: #b8b8d1;
+    font-size: 17px;
+}
+
+.dashboard-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 25px;
+}
+
+.dashboard-card {
+    background: linear-gradient(145deg, #1c1c35, #252044);
+    border: 1px solid rgba(150, 100, 255, 0.3);
+    border-radius: 18px;
+    padding: 30px;
+    transition: 0.3s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-8px);
+    border-color: #9b6dff;
+    box-shadow: 0 10px 30px rgba(125, 75, 255, 0.2);
+}
+
+.dashboard-card h2 {
+    color: #ffffff;
+    font-size: 21px;
+    margin-bottom: 15px;
+}
+
+.dashboard-card p {
+    color: #b8b8d1;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.dashboard-card button {
+    background: linear-gradient(90deg, #7651e8, #a34dff);
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+.dashboard-card button:hover {
+    opacity: 0.85;
+}
+
+@media (max-width: 600px) {
+    .dashboard-container {
+        padding: 20px;
+    }
+
+    .dashboard-welcome h1 {
+        font-size: 27px;
+    }
+}

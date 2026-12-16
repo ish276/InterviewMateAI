@@ -14,6 +14,7 @@
 
     <!-- Navbar -->
     <nav class="navbar">
+
         <div class="logo">InterviewMate <span>AI.</span></div>
 
         <div class="nav-links">
@@ -22,8 +23,27 @@
             <a href="#interview-modes">Practice</a>
         </div>
 
-        <a href="#interview-modes" class="nav-btn">Get Started</a>
+        <div class="nav-auth">
+            {% if session.get('user_id') %}
+                <span class="welcome-user">
+                    Hi, {{ session.get('user_name') }}
+                </span>
+                <a href="{{ url_for('logout') }}" class="login-btn">
+                    Logout
+                </a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="login-btn">
+                    Login
+                </a>
+
+                <a href="{{ url_for('register') }}" class="nav-btn">
+                    Create Account
+                </a>
+            {% endif %}
+        </div>
+
     </nav>
+
 
     <!-- Hero Section -->
     <section class="hero" id="home">
@@ -45,13 +65,21 @@
             </p>
 
             <div class="hero-buttons">
-                <a href="#interview-modes" class="primary-btn">
-                    Start Practicing →
-                </a>
+
+                {% if session.get('user_id') %}
+                    <a href="#interview-modes" class="primary-btn">
+                        Start Practicing →
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="primary-btn">
+                        Create Free Account →
+                    </a>
+                {% endif %}
 
                 <a href="#features" class="secondary-btn">
                     Explore Features
                 </a>
+
             </div>
 
             <div class="hero-note">
@@ -59,6 +87,7 @@
             </div>
 
         </div>
+
 
         <div class="hero-visual">
 
@@ -97,6 +126,7 @@
 
     </section>
 
+
     <!-- Features -->
     <section class="features" id="features">
 
@@ -130,6 +160,7 @@
 
     </section>
 
+
     <!-- Interview Modes -->
     <section class="interview-modes" id="interview-modes">
 
@@ -158,6 +189,7 @@
         </div>
 
     </section>
+
 
     <!-- Footer -->
     <footer>

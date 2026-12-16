@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - InterviewMate AI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">InterviewMate AI.</div>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <section class="dashboard-container">
+
+        <div class="dashboard-welcome">
+            <h1>Welcome, {{ username }}! 👋</h1>
+            <p>Your personal AI interview preparation dashboard.</p>
+        </div>
+
+        <div class="dashboard-cards">
+
+            <div class="dashboard-card">
+                <h2>🎯 Start Mock Interview</h2>
+                <p>Practice interviews and improve your confidence.</p>
+                <button>Start Interview</button>
+            </div>
+
+            <div class="dashboard-card">
+                <h2>📊 Performance Report</h2>
+                <p>Track your interview performance and progress.</p>
+                <button>View Report</button>
+            </div>
+
+            <div class="dashboard-card">
+                <h2>📋 Interview History</h2>
+                <p>Check your previous interview sessions.</p>
+                <button>View History</button>
+            </div>
+
+        </div>
+
+    </section>
+
+</body>
+</html>

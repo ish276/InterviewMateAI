@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start Interview - InterviewMate AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">InterviewMate AI.</div>
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <section class="dashboard-container">
+        <div class="dashboard-welcome">
+            <h1>Start Your Mock Interview 🎯</h1>
+            <p>Choose your interview preferences to begin.</p>
+        </div>
+
+        <div class="dashboard-card">
+            <form action="/start-interview" method="POST">
+
+                <label>Interview Category</label>
+                <select name="category" required>
+                    <option value="">Select Category</option>
+                    <option value="Python">Python</option>
+                    <option value="Java">Java</option>
+                    <option value="Data Analyst">Data Analyst</option>
+                    <option value="Web Development">Web Development</option>
+                    <option value="HR Interview">HR Interview</option>
+                </select>
+
+                <br><br>
+
+                <label>Difficulty Level</label>
+                <select name="difficulty" required>
+                    <option value="">Select Difficulty</option>
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                </select>
+
+                <br><br>
+
+                <button type="submit">Start Interview</button>
+
+            </form>
+        </div>
+    </section>
+
+</body>
+</html>
