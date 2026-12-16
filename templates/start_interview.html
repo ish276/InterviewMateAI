@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Interview Session - InterviewMate AI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">InterviewMate AI.</div>
+
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <section class="dashboard-container">
+
+        <div class="dashboard-welcome">
+            <h1>Your Interview is Ready! 🎯</h1>
+            <p>Get ready to test your knowledge.</p>
+        </div>
+
+        <div class="dashboard-card">
+
+            <h2>Interview Details</h2>
+
+            <p><strong>Category:</strong> {{ category }}</p>
+
+            <p><strong>Difficulty:</strong> {{ difficulty }}</p>
+
+            <hr>
+
+            <h2>Welcome to Your Mock Interview!</h2>
+
+            <p>
+                Answer the questions honestly.
+                Take your time and give your best answers.
+            </p>
+
+            <button type="button" disabled>
+                Questions Coming Next
+            </button>
+
+        </div>
+
+    </section>
+
+</body>
+</html>

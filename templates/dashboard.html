@@ -8,6 +8,126 @@
     <title>Dashboard - InterviewMate AI</title>
 
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .performance-section {
+            margin-top: 35px;
+        }
+
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .performance-card,
+        .performance-detail,
+        .empty-performance {
+            background: #17152a;
+            border: 1px solid #39315f;
+            padding: 22px;
+            border-radius: 14px;
+        }
+
+        .performance-card h3 {
+            color: #bba4ff;
+            margin-bottom: 12px;
+        }
+
+        .performance-value {
+            font-size: 30px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .performance-detail {
+            margin-top: 25px;
+        }
+
+        .chart-row {
+            margin: 20px 0;
+        }
+
+        .chart-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .chart-track {
+            height: 12px;
+            background: #302b48;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .chart-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #7048e8, #b69aff);
+            border-radius: 10px;
+        }
+
+        .insight-text {
+            color: #e0d8ff;
+            line-height: 1.7;
+            margin-top: 10px;
+        }
+
+        .empty-performance {
+            margin-top: 25px;
+        }
+
+        .start-btn {
+            display: inline-block;
+            text-decoration: none;
+            margin-top: 15px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #39315f;
+            color: #e0d8ff;
+        }
+
+        .history-table th {
+            color: #bba4ff;
+        }
+
+        .history-table a {
+            color: #bba4ff;
+            text-decoration: none;
+        }
+
+        .history-table a:hover {
+            text-decoration: underline;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .section-heading {
+            margin-bottom: 10px;
+        }
+
+        @media(max-width: 600px) {
+            .history-table th,
+            .history-table td {
+                padding: 9px;
+                font-size: 13px;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -17,6 +137,7 @@
 
         <div class="nav-links">
             <a href="/">Home</a>
+            <a href="{{ url_for('interview_history') }}">History</a>
             <a href="/logout">Logout</a>
         </div>
     </nav>
@@ -28,27 +149,255 @@
             <p>Your personal AI interview preparation dashboard.</p>
         </div>
 
+        <!-- MAIN DASHBOARD CARDS -->
         <div class="dashboard-cards">
 
             <div class="dashboard-card">
                 <h2>🎯 Start Mock Interview</h2>
                 <p>Practice interviews and improve your confidence.</p>
-                <button>Start Interview</button>
+
+                <a href="{{ url_for('interview') }}" class="start-btn">
+                    Start Interview →
+                </a>
             </div>
 
             <div class="dashboard-card">
                 <h2>📊 Performance Report</h2>
-                <p>Track your interview performance and progress.</p>
-                <button>View Report</button>
+                <p>Track your overall interview performance.</p>
+
+                <a href="#performance" class="start-btn">
+                    View Report ↓
+                </a>
             </div>
 
             <div class="dashboard-card">
                 <h2>📋 Interview History</h2>
-                <p>Check your previous interview sessions.</p>
-                <button>View History</button>
+                <p>View your previous interviews and AI feedback.</p>
+
+                <a href="{{ url_for('interview_history') }}" class="start-btn">
+                    View History →
+                </a>
             </div>
 
         </div>
+
+        <!-- PERMANENT PERFORMANCE REPORT -->
+        <section class="performance-section" id="performance">
+
+            <div class="dashboard-welcome">
+                <h1>📊 AI Performance Report</h1>
+                <p>Your complete interview performance from saved records.</p>
+            </div>
+
+            <div class="performance-grid">
+
+                <div class="performance-card">
+                    <h3>Completed Interviews</h3>
+                    <div class="performance-value">
+                        {{ total_interviews }}
+                    </div>
+                </div>
+
+                <div class="performance-card">
+                    <h3>Overall Average Score</h3>
+                    <div class="performance-value">
+                        {{ overall_average }}/10
+                    </div>
+                </div>
+
+                <div class="performance-card">
+                    <h3>Highest Score</h3>
+                    <div class="performance-value">
+                        {{ highest_score }}/10
+                    </div>
+                </div>
+
+                <div class="performance-card">
+                    <h3>Total Questions</h3>
+                    <div class="performance-value">
+                        {{ db_total_questions }}
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RECENT INTERVIEWS -->
+            <div class="performance-detail">
+
+                <h2 class="section-heading">🕒 Recent Interviews</h2>
+
+                {% if recent_history %}
+
+                    <div class="table-wrapper">
+                        <table class="history-table">
+
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Difficulty</th>
+                                    <th>Score</th>
+                                    <th>Date</th>
+                                    <th>Details</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for item in recent_history %}
+                                    <tr>
+                                        <td>{{ item.category }}</td>
+                                        <td>{{ item.difficulty }}</td>
+                                        <td>
+                                            {{ item.average_score }}/10
+                                        </td>
+                                        <td>
+                                            {{ item.created_at.strftime('%d %b %Y') if item.created_at else 'N/A' }}
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('interview_history_detail', history_id=item.id) }}">
+                                                View
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    <a href="{{ url_for('interview_history') }}" class="start-btn">
+                        View All Interviews →
+                    </a>
+
+                {% else %}
+
+                    <p class="insight-text">
+                        No interview records found. Complete your first AI interview to see your history here.
+                    </p>
+
+                    <a href="{{ url_for('interview') }}" class="start-btn">
+                        Start Interview →
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <!-- LATEST INTERVIEW PERFORMANCE -->
+        <section class="performance-section">
+
+            <div class="dashboard-welcome">
+                <h1>🎯 Latest Interview Performance</h1>
+                <p>Question-wise analysis of your latest interview session.</p>
+            </div>
+
+            {% if evaluations %}
+
+                <div class="performance-grid">
+
+                    <div class="performance-card">
+                        <h3>Latest Average Score</h3>
+                        <div class="performance-value">
+                            {{ average_score }}/10
+                        </div>
+                    </div>
+
+                    <div class="performance-card">
+                        <h3>Questions Attempted</h3>
+                        <div class="performance-value">
+                            {{ total_questions }}
+                        </div>
+                    </div>
+
+                    <div class="performance-card">
+                        <h3>Total AI Score</h3>
+                        <div class="performance-value">
+                            {{ "%.1f"|format(average_score * evaluations|length) }}
+                        </div>
+                        <p>Out of {{ evaluations|length * 10 }}</p>
+                    </div>
+
+                </div>
+
+                <div class="performance-detail">
+
+                    <h2>Question-wise Performance</h2>
+
+                    {% for evaluation in evaluations %}
+
+                        <div class="chart-row">
+
+                            <div class="chart-label">
+                                <span>Question {{ loop.index }}</span>
+                                <strong>{{ evaluation.score }}/10</strong>
+                            </div>
+
+                            <div class="chart-track">
+                                <div class="chart-fill"
+                                     style="width: {{ [[evaluation.score|float, 0]|max, 10]|min * 10 }}%;">
+                                </div>
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="performance-detail">
+
+                    <h2>🏆 Strongest Answer</h2>
+
+                    {% if strongest_answer %}
+                        <p class="insight-text">
+                            {{ strongest_answer.feedback }}
+                        </p>
+
+                        <p class="insight-text">
+                            <strong>Strengths:</strong>
+                            {{ strongest_answer.strengths }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+                <div class="performance-detail">
+
+                    <h2>🎯 Area to Improve</h2>
+
+                    {% if weakest_answer %}
+                        <p class="insight-text">
+                            {{ weakest_answer.feedback }}
+                        </p>
+
+                        <p class="insight-text">
+                            <strong>Missing Points:</strong>
+                            {{ weakest_answer.missing_points }}
+                        </p>
+                    {% endif %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-performance">
+
+                    <h2>No Latest Session Available</h2>
+
+                    <p>
+                        Start a new interview to see your question-wise AI analysis here.
+                    </p>
+
+                    <a href="{{ url_for('interview') }}" class="start-btn">
+                        Start Your Interview →
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
 
     </section>
 

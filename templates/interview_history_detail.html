@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Report - InterviewMate AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .report-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+            color: white;
+        }
+
+        .report-card {
+            background: #17172b;
+            border: 1px solid #34345c;
+            border-radius: 14px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .report-card h2,
+        .report-card h3 {
+            color: #b69cff;
+        }
+
+        .score {
+            font-size: 25px;
+            color: #a78bfa;
+            font-weight: bold;
+        }
+
+        .answer-card {
+            background: #20203a;
+            padding: 18px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .answer-card p {
+            line-height: 1.7;
+        }
+
+        .back-btn {
+            display: inline-block;
+            color: #c4adff;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+
+        .report-btn {
+            display: inline-block;
+            background: #7952d8;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="report-container">
+
+    <a href="{{ url_for('interview_history') }}" class="back-btn">
+        ← Back to Interview History
+    </a>
+
+    <h1>Interview Report</h1>
+
+    <div class="report-card">
+
+        <h2>{{ record.category }} Interview</h2>
+
+        <p><strong>Difficulty:</strong> {{ record.difficulty }}</p>
+
+        <p><strong>Total Questions:</strong> {{ record.total_questions }}</p>
+
+        <p><strong>Total Score:</strong> {{ record.total_score }}/{{ record.total_questions * 10 }}</p>
+
+        <p><strong>Average Score:</strong>
+            <span class="score">{{ record.average_score }}/10</span>
+        </p>
+
+        <p><strong>Date:</strong>
+            {{ record.created_at.strftime('%d %b %Y, %I:%M %p') }}
+        </p>
+
+    </div>
+
+
+    <div class="report-card">
+
+        <h2>Overall AI Feedback</h2>
+
+        <p>{{ ai_overall_feedback }}</p>
+
+    </div>
+
+
+    <div class="report-card">
+
+        <h2>Question-wise AI Evaluation</h2>
+
+        {% for answer in answers %}
+
+        {% set evaluation = ai_evaluations[loop.index0] if loop.index0 < ai_evaluations|length else {} %}
+
+        <div class="answer-card">
+
+            <h3>Question {{ loop.index }}</h3>
+
+            <p><strong>Question:</strong> {{ answer.question }}</p>
+
+            <p><strong>Your Answer:</strong> {{ answer.answer }}</p>
+
+            <p class="score">
+                Score: {{ evaluation.get('score', 0) }}/10
+            </p>
+
+            <p><strong>AI Feedback:</strong>
+                {{ evaluation.get('feedback', 'Not available') }}
+            </p>
+
+            <p><strong>Strengths:</strong>
+                {{ evaluation.get('strengths', 'Not available') }}
+            </p>
+
+            <p><strong>Missing Points:</strong>
+                {{ evaluation.get('missing_points', 'Not available') }}
+            </p>
+
+            <p><strong>Improved Answer:</strong>
+                {{ evaluation.get('improved_answer', 'Not available') }}
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <a href="{{ url_for('interview') }}" class="report-btn">
+        Start New Interview
+    </a>
+
+    <a href="{{ url_for('dashboard') }}" class="report-btn">
+        Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

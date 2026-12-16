@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Voice Interview - InterviewMate AI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .voice-panel {
+            margin-top: 20px;
+            padding: 20px;
+            background: #17152a;
+            border: 1px solid #39315f;
+            border-radius: 14px;
+        }
+
+        .voice-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .voice-buttons button {
+            cursor: pointer;
+        }
+
+        .voice-status {
+            color: #bba4ff;
+            margin-top: 12px;
+        }
+
+        .voice-note {
+            color: #c5bddf;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">InterviewMate AI.</div>
+
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </nav>
+
+    <section class="dashboard-container">
+
+        <div class="dashboard-welcome">
+            <h1>Mock Interview Questions 🎯</h1>
+            <p>Category: {{ category }} | Difficulty: {{ difficulty }}</p>
+            <p>Question {{ question_number }} of {{ total_questions }}</p>
+        </div>
+
+        <div class="dashboard-card">
+
+            <h2>Question {{ question_number }}</h2>
+
+            <p id="interviewQuestion">{{ question }}</p>
+
+            <!-- QUESTION VOICE -->
+            <div class="voice-panel">
+
+                <h3>🔊 Listen to Question</h3>
+
+                <div class="voice-buttons">
+                    <button type="button" onclick="speakQuestion()">
+                        🔊 Listen Question
+                    </button>
+
+                    <button type="button" onclick="speechSynthesis.cancel()">
+                        ⏹ Stop Voice
+                    </button>
+                </div>
+
+                <hr>
+
+                <h3>🎙️ Voice Answer</h3>
+
+                <div class="voice-buttons">
+
+                    <button type="button" onclick="startRecording()">
+                        🎙️ Start Recording
+                    </button>
+
+                    <button type="button" onclick="stopRecording()">
+                        ⏹ Stop Recording
+                    </button>
+
+                </div>
+
+                <p class="voice-status" id="voiceStatus">
+                    Click Start Recording to speak your answer.
+                </p>
+
+                <p class="voice-note">
+                    Please allow microphone permission when your browser asks.
+                </p>
+
+            </div>
+
+            <!-- ANSWER FORM -->
+            <form action="/submit-answer" method="POST">
+
+                <label>Your Answer:</label>
+
+                <textarea
+                    id="answerBox"
+                    name="answer"
+                    placeholder="Write your answer or use voice recording..."
+                    rows="6"
+                    required
+                ></textarea>
+
+                <button type="submit">
+                    Submit Answer →
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <script>
+
+        // TEXT TO SPEECH
+        function speakQuestion() {
+
+            const question = document.getElementById("interviewQuestion").innerText;
+
+            if (!("speechSynthesis" in window)) {
+                alert("Your browser does not support text-to-speech.");
+                return;
+            }
+
+            speechSynthesis.cancel();
+
+            const speech = new SpeechSynthesisUtterance(question);
+
+            speech.lang = "en-IN";
+            speech.rate = 0.9;
+            speech.pitch = 1;
+
+            speechSynthesis.speak(speech);
+        }
+
+
+        // SPEECH TO TEXT
+        const SpeechRecognition =
+            window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        let recognition = null;
+        let finalTranscript = "";
+
+        if (SpeechRecognition) {
+
+            recognition = new SpeechRecognition();
+
+            recognition.lang = "en-IN";
+            recognition.continuous = true;
+            recognition.interimResults = true;
+
+            recognition.onresult = function(event) {
+
+                let interimTranscript = "";
+
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+
+                    const transcript = event.results[i][0].transcript;
+
+                    if (event.results[i].isFinal) {
+                        finalTranscript += transcript + " ";
+                    } else {
+                        interimTranscript += transcript;
+                    }
+                }
+
+                document.getElementById("answerBox").value =
+                    finalTranscript + interimTranscript;
+            };
+
+            recognition.onerror = function(event) {
+
+                document.getElementById("voiceStatus").innerText =
+                    "Microphone error: " + event.error;
+            };
+
+            recognition.onend = function() {
+
+                document.getElementById("voiceStatus").innerText =
+                    "Recording stopped. You can edit your answer.";
+
+            };
+
+        }
+
+
+        function startRecording() {
+
+            if (!recognition) {
+                alert("Speech recognition is not supported. Please use Google Chrome.");
+                return;
+            }
+
+            finalTranscript = document.getElementById("answerBox").value.trim();
+
+            if (finalTranscript) {
+                finalTranscript += " ";
+            }
+
+            recognition.start();
+
+            document.getElementById("voiceStatus").innerText =
+                "🎙️ Listening... Speak your answer now.";
+        }
+
+
+        function stopRecording() {
+
+            if (recognition) {
+                recognition.stop();
+
+                document.getElementById("voiceStatus").innerText =
+                    "Recording stopped.";
+            }
+        }
+
+    </script>
+
+</body>
+</html>

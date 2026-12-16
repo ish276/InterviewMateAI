@@ -584,3 +584,18 @@ footer p {
         font-size: 27px;
     }
 }
+.start-btn {
+    display: inline-block;
+    background: linear-gradient(90deg, #7651e8, #a34dff);
+    color: white;
+    text-decoration: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+.start-btn:hover {
+    opacity: 0.85;
+    transform: translateY(-2px);
+}
