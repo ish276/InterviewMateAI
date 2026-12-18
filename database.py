@@ -8,7 +8,7 @@ load_dotenv()
 def get_db_connection():
     try:
         connection = mysql.connector.connect(
-            host="127.0.0.1",
+            host=os.getenv("DB_HOST", "127.0.0.1"),,
             port=3306,
             user=os.getenv("DB_USER"),
             password=os.getenv("DB_PASSWORD"),
