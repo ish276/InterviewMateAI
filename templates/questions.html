@@ -39,6 +39,36 @@
             margin-top: 10px;
             font-size: 14px;
         }
+
+        /* INTERVIEW TIMER */
+        .timer-box {
+            background: #17152a;
+            border: 1px solid #39315f;
+            border-radius: 14px;
+            padding: 18px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .timer-box h3 {
+            color: #c5bddf;
+            margin-bottom: 8px;
+        }
+
+        #timer {
+            font-size: 36px;
+            font-weight: bold;
+            color: #a78bfa;
+        }
+
+        .timer-warning {
+            color: #ff5252 !important;
+        }
+
+        #timerMessage {
+            color: #c5bddf;
+            margin-top: 8px;
+        }
     </style>
 </head>
 
@@ -57,8 +87,21 @@
 
         <div class="dashboard-welcome">
             <h1>Mock Interview Questions 🎯</h1>
+
             <p>Category: {{ category }} | Difficulty: {{ difficulty }}</p>
+
             <p>Question {{ question_number }} of {{ total_questions }}</p>
+        </div>
+
+        <!-- INTERVIEW TIMER -->
+        <div class="timer-box">
+
+            <h3>⏳ Interview Time Remaining</h3>
+
+            <div id="timer">00:00</div>
+
+            <p id="timerMessage">Manage your time carefully!</p>
+
         </div>
 
         <div class="dashboard-card">
@@ -73,6 +116,7 @@
                 <h3>🔊 Listen to Question</h3>
 
                 <div class="voice-buttons">
+
                     <button type="button" onclick="speakQuestion()">
                         🔊 Listen Question
                     </button>
@@ -80,6 +124,7 @@
                     <button type="button" onclick="speechSynthesis.cancel()">
                         ⏹ Stop Voice
                     </button>
+
                 </div>
 
                 <hr>
@@ -109,7 +154,7 @@
             </div>
 
             <!-- ANSWER FORM -->
-            <form action="/submit-answer" method="POST">
+            <form id="answerForm" action="/submit-answer" method="POST">
 
                 <label>Your Answer:</label>
 
@@ -121,7 +166,7 @@
                     required
                 ></textarea>
 
-                <button type="submit">
+                <button type="submit" id="submitButton">
                     Submit Answer →
                 </button>
 
@@ -133,10 +178,82 @@
 
     <script>
 
+        // INTERVIEW COUNTDOWN TIMER
+
+        let remainingSeconds = {{ remaining_seconds }};
+        let timerInterval = null;
+        let timeUp = false;
+
+        const timerDisplay = document.getElementById("timer");
+        const timerMessage = document.getElementById("timerMessage");
+        const answerForm = document.getElementById("answerForm");
+
+        function updateTimer() {
+
+            let minutes = Math.floor(remainingSeconds / 60);
+            let seconds = remainingSeconds % 60;
+
+            timerDisplay.innerText =
+                String(minutes).padStart(2, "0") + ":" +
+                String(seconds).padStart(2, "0");
+
+            if (remainingSeconds <= 60) {
+
+                timerDisplay.classList.add("timer-warning");
+
+                timerMessage.innerText =
+                    "⚠️ Hurry up! Less than one minute remaining.";
+
+            }
+
+            if (remainingSeconds <= 0) {
+
+                clearInterval(timerInterval);
+
+                timeUp = true;
+
+                timerDisplay.innerText = "00:00";
+
+                timerMessage.innerText =
+                    "Time is up! Submitting your interview...";
+
+                speechSynthesis.cancel();
+
+                if (recognition) {
+                    try {
+                        recognition.stop();
+                    } catch (error) {}
+                }
+
+                // Stop recording and submit answer
+                const answerBox = document.getElementById("answerBox");
+
+                // If answer is empty, submit a placeholder so
+                // the final interview result can still open.
+                if (!answerBox.value.trim()) {
+                    answerBox.value = "No answer submitted. Time expired.";
+                }
+
+                answerForm.submit();
+
+                return;
+            }
+
+            remainingSeconds--;
+
+        }
+
+        updateTimer();
+
+        timerInterval = setInterval(updateTimer, 1000);
+
+
         // TEXT TO SPEECH
+
         function speakQuestion() {
 
-            const question = document.getElementById("interviewQuestion").innerText;
+            const question =
+                document.getElementById("interviewQuestion").innerText;
 
             if (!("speechSynthesis" in window)) {
                 alert("Your browser does not support text-to-speech.");
@@ -156,6 +273,7 @@
 
 
         // SPEECH TO TEXT
+
         const SpeechRecognition =
             window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -212,16 +330,27 @@
                 return;
             }
 
-            finalTranscript = document.getElementById("answerBox").value.trim();
+            if (timeUp) return;
+
+            finalTranscript =
+                document.getElementById("answerBox").value.trim();
 
             if (finalTranscript) {
                 finalTranscript += " ";
             }
 
-            recognition.start();
+            try {
+                recognition.start();
 
-            document.getElementById("voiceStatus").innerText =
-                "🎙️ Listening... Speak your answer now.";
+                document.getElementById("voiceStatus").innerText =
+                    "🎙️ Listening... Speak your answer now.";
+
+            } catch (error) {
+
+                document.getElementById("voiceStatus").innerText =
+                    "Recording is already running.";
+
+            }
         }
 
 
@@ -234,6 +363,25 @@
                     "Recording stopped.";
             }
         }
+
+
+        // STOP TIMER WHEN ANSWER IS SUBMITTED
+
+        answerForm.addEventListener("submit", function() {
+
+            if (!timeUp) {
+                clearInterval(timerInterval);
+            }
+
+            speechSynthesis.cancel();
+
+            if (recognition) {
+                try {
+                    recognition.stop();
+                } catch (error) {}
+            }
+
+        });
 
     </script>
 

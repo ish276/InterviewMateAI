@@ -1,6 +1,7 @@
 
 import os
 import json
+import time
 
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 from database import get_db_connection
@@ -466,6 +467,11 @@ def start_interview():
 
     category = request.form.get('category')
     difficulty = request.form.get('difficulty')
+    duration = request.form.get('duration', type=int)
+
+    if duration not in [5, 10, 15, 20]:
+        flash("Please select a valid interview duration.")
+        return redirect(url_for('interview'))
 
     if category not in INTERVIEW_QUESTIONS:
         flash("Please select a valid category.")
@@ -477,6 +483,8 @@ def start_interview():
 
     session['interview_category'] = category
     session['interview_difficulty'] = difficulty
+    session['interview_duration'] = duration
+    session['interview_end_time'] = time.time() + (duration * 60)
     session['question_index'] = 0
     session['interview_answers'] = []
 
@@ -507,6 +515,16 @@ def questions():
     index = session.get('question_index', 0)
     question_list = INTERVIEW_QUESTIONS[category][difficulty]
 
+    end_time = session.get('interview_end_time')
+    if end_time is None:
+        flash("Interview timer was not found. Please start again.")
+        return redirect(url_for('interview'))
+
+    remaining_seconds = max(0, int(end_time - time.time()))
+    if remaining_seconds <= 0:
+        flash("Time is up! Your interview is being submitted.")
+        return redirect(url_for('interview_result'))
+
     if index >= len(question_list):
         return redirect(url_for('interview_result'))
 
@@ -516,7 +534,8 @@ def questions():
         difficulty=difficulty,
         question=question_list[index],
         question_number=index + 1,
-        total_questions=len(question_list)
+        total_questions=len(question_list),
+        remaining_seconds=remaining_seconds
     )
 
 
@@ -536,6 +555,11 @@ def submit_answer():
 
     question_list = INTERVIEW_QUESTIONS[category][difficulty]
     index = session.get('question_index', 0)
+
+    end_time = session.get('interview_end_time')
+    if end_time is None or time.time() >= end_time:
+        flash("Time is up! Your interview is being submitted.")
+        return redirect(url_for('interview_result'))
 
     if index >= len(question_list):
         return redirect(url_for('interview_result'))
@@ -594,10 +618,11 @@ def interview_result():
                 "Please try starting a new interview."
             )
 
+    
     # Save completed interview only once
-    evaluations = session.get('ai_evaluations')
+    evaluations = session.get('ai_evaluations') or []
 
-    if evaluations and not session.get('saved_history_id'):
+    if not session.get('saved_history_id'):
 
         try:
             history_id = save_interview_history(
@@ -605,7 +630,10 @@ def interview_result():
                 evaluations,
                 category,
                 difficulty,
-                session.get('ai_overall_feedback', 'Keep practising!')
+                session.get(
+                    'ai_overall_feedback',
+                    'AI evaluation unavailable. Please try again later.'
+                )
             )
 
             session['saved_history_id'] = history_id
@@ -613,9 +641,9 @@ def interview_result():
 
         except Exception as e:
             print("Interview History Save Error:", str(e))
+
             session['history_error'] = (
-                "Interview result is ready, but history could not be saved. "
-                "Please refresh this page to try saving again."
+                "Interview result is ready, but history could not be saved."
             )
 
     return render_template(
@@ -737,4 +765,4 @@ def logout():
 
 # RUN APPLICATION
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)
